@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getApiMediaUrl, getExploreModulesApi } from '../../utils/api';
+import { getExternalCompetitionUrl, getExternalModuleUrl } from '../../utils/externalModuleLinks';
 
 gsap.registerPlugin(ScrollTrigger);
 // stop the pin from re-calculating every time the mobile URL bar shows/hides
@@ -22,6 +23,7 @@ const ChevronIcon = () => (
 );
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const moduleExternalUrl = (module) => getExternalModuleUrl(module.category) || getExternalModuleUrl(module.queryName);
 
 export default function Module() {
     const sectionRef = useRef(null);
@@ -292,23 +294,53 @@ export default function Module() {
                             }}
                         >
                             <div className="card-content">
-                                <h3 className="card-category">{module.category}</h3>
+                                <h3 className="card-category">
+                                    {moduleExternalUrl(module) ? (
+                                        <a href={moduleExternalUrl(module)} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
+                                            {module.category}
+                                        </a>
+                                    ) : module.category}
+                                </h3>
 
                                 <div className="card-reveal">
                                     <ul className="competition-list">
-                                        {module.competitions.map((competition) => (
-                                            <li key={competition.id || competition.name}>{competition.name}</li>
-                                        ))}
+                                        {module.competitions.map((competition) => {
+                                            const competitionUrl = (getExternalCompetitionUrl(competition) || getExternalModuleUrl(module.category));
+                                            return (
+                                                <li key={competition.id || competition.name}>
+                                                    {competitionUrl ? (
+                                                        <a href={competitionUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
+                                                            {competition.name}
+                                                        </a>
+                                                    ) : competition.name}
+                                                </li>
+                                            );
+                                        })}
                                     </ul>
-                                    <Link
-                                        className="explore-btn"
-                                        to={'/modules/' + (module.queryName || slugify(module.category))}
-                                    >
-                                        <span className="eb-icon" aria-hidden="true">
-                                            <ChevronIcon />
-                                        </span>
-                                        <span className="eb-label">Explore More</span>
-                                    </Link>
+                                    {moduleExternalUrl(module) ? (
+                                        <a
+                                            className="explore-btn"
+                                            href={moduleExternalUrl(module)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={(event) => event.stopPropagation()}
+                                        >
+                                            <span className="eb-icon" aria-hidden="true">
+                                                <ChevronIcon />
+                                            </span>
+                                            <span className="eb-label">Explore More</span>
+                                        </a>
+                                    ) : (
+                                        <Link
+                                            className="explore-btn"
+                                            to={'/modules/' + (module.queryName || slugify(module.category))}
+                                        >
+                                            <span className="eb-icon" aria-hidden="true">
+                                                <ChevronIcon />
+                                            </span>
+                                            <span className="eb-label">Explore More</span>
+                                        </Link>
+                                    )}
                                 </div>
                             </div>
                         </div>

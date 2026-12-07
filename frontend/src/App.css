@@ -91,6 +91,10 @@ body {
   .about-modules-wrapper {
     --shared-foreground-height: 90vh;
   }
+
+  .about-modules-wrapper::before {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
@@ -100,6 +104,9 @@ body {
   }
 
   .about-modules-wrapper::before {
+    position: fixed;
+    top: 0;
+    bottom: 0;
     background-attachment: scroll;
   }
 }
@@ -365,6 +372,8 @@ body {
     position: relative;
     z-index: 2;
     margin-top: -58vh;
+    min-height: 0;
+    padding-bottom: 0;
   }
 
   .landing-scene-track {

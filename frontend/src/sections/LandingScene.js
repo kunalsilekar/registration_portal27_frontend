@@ -17,7 +17,6 @@ function LandingScene() {
 
     const ctx = gsap.context(() => {
       const navbar = document.querySelector('.landing-navbar-fixed .navbar');
-      const scenePanel = track.querySelector('.landing-scene-panel');
       const foreground = track.querySelector('.foreground');
       const about = track.querySelector('.about-scene');
       const stats = track.querySelector('.hero-stats');
@@ -33,8 +32,20 @@ function LandingScene() {
         window.matchMedia('(max-width: 760px)').matches
           ? navbar.offsetTop - about.offsetTop
           : attachedTargetY();
+      const syncModuleToAbout = () => {
+        if (!isTablet || !moduleSection) return;
+
+        const currentModuleY = Number(gsap.getProperty(moduleSection, 'y')) || 0;
+        const moduleTopWithoutTransform =
+          moduleSection.getBoundingClientRect().top - currentModuleY;
+        const targetY =
+          about.getBoundingClientRect().bottom - moduleTopWithoutTransform;
+
+        gsap.set(moduleSection, { y: targetY });
+      };
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
+        onUpdate: isTablet && moduleSection ? syncModuleToAbout : undefined,
         scrollTrigger: {
           trigger: track,
           start: 'top top',
@@ -54,36 +65,10 @@ function LandingScene() {
         .to(about, { y: sceneTargetY, duration: 18 }, 0)
         .to('.hero-copy', { y: () => (isPhone ? -50 : sceneTargetY()), duration: 18 }, 0);
 
-      // On tablets, animate Modules with the same scroll progress as About so
-      // their shared edge stays aligned throughout the handoff. Computing the
-      // start offset from the current transforms keeps this stable on refresh.
-      if (isTablet && moduleSection) {
-        const moduleStartY = () => {
-          const currentModuleY = Number(gsap.getProperty(moduleSection, 'y')) || 0;
-          const currentAboutY = Number(gsap.getProperty(about, 'y')) || 0;
-          const panelTop = scenePanel.getBoundingClientRect().top;
-          const aboutBottomInPanel =
-            about.getBoundingClientRect().bottom - currentAboutY - panelTop;
-          const trackDocumentTop = track.getBoundingClientRect().top + window.scrollY;
-          const moduleDocumentTop =
-            moduleSection.getBoundingClientRect().top - currentModuleY + window.scrollY;
-          const moduleTopFromTrack = moduleDocumentTop - trackDocumentTop;
-
-          return aboutBottomInPanel - moduleTopFromTrack;
-        };
-
-        tl.fromTo(
-          moduleSection,
-          { y: moduleStartY },
-          {
-            // Offset Modules into place, then move it by the same amount as
-            // About so their shared edge stays aligned during the handoff.
-            y: () => moduleStartY() + window.innerHeight * 1.8 + sceneTargetY(),
-            duration: 18,
-          },
-          0
-        );
-      }
+      // Keep the Modules section aligned with About's visible bottom edge on tablets.
+      // Modules also moves with normal page scroll, so tracking its live edge
+      // compensates for that movement instead of applying the same raw Y tween.
+      if (isTablet && moduleSection) syncModuleToAbout();
 
       // Keep the About reveal effects on desktop. Tablet and phone show the
       // content immediately while retaining the shared scene scroll movement.

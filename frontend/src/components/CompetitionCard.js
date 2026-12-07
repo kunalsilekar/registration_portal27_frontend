@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { getAuthToken, getMediaUrl } from '../utils/api';
 import './CompetitionCard.css';
+import { getExternalCompetitionUrl } from '../utils/externalModuleLinks';
 
 const FALLBACK_COMPETITION_IMAGE = '/assets/competetion_img.png';
 
@@ -39,6 +40,7 @@ function CompetitionCard({ competition }) {
     : 'Prize Pool details unavailable';
 
   const competitionPath = '/competitions/' + competitionId;
+  const externalUrl = getExternalCompetitionUrl(competition);
   const handleCompetitionClick = (event) => {
     if (!getAuthToken()) {
       event.preventDefault();
@@ -46,13 +48,17 @@ function CompetitionCard({ competition }) {
     }
   };
 
+  const CardLink = externalUrl ? 'a' : Link;
+  const cardLinkProps = externalUrl
+    ? { href: externalUrl, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: competitionPath, onClick: handleCompetitionClick };
+
   // Generate safe unique clip-path ID for desktop
   const clipId = `card-cutout-${competitionId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
-    <Link
-      to={competitionPath}
-      onClick={handleCompetitionClick}
+    <CardLink
+      {...cardLinkProps}
       className="competition-card"
       aria-label={`View competition ${title}`}
     >
@@ -127,7 +133,7 @@ function CompetitionCard({ competition }) {
           </div>
         </div>
       </div>
-    </Link>
+    </CardLink>
   );
 }
 

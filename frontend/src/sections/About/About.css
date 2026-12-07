@@ -184,6 +184,7 @@
 @media (min-width: 761px) and (max-width: 1024px) {
   .about-scene {
     height: 40vh;
+    background: #f4e8d5 url('../../../public/assets/about_background.jpeg') center top / 100vw 100vh scroll no-repeat;
   }
 
   .about-copy {
@@ -209,4 +210,5 @@
     display: none;
   }
 }
+
 
