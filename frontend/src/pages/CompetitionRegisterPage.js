@@ -17,6 +17,14 @@ import './CompetitionRegisterPage.css';
 const bgImage = '/assets/competition_Register_bg.jpg';
 const textureImage = '/assets/texture.png';
 
+const HEARD_ABOUT_OPTIONS = [
+  { value: 'social_media', label: 'Social Media' },
+  { value: 'campus_ambassador', label: 'Campus Ambassador' },
+  { value: 'other', label: 'Other' },
+];
+// Same format the CA portal issues, e.g. ALC-1234-aB9x
+const CA_REFERRAL_ID_PATTERN = /^ALC-\d{4}-[A-Za-z0-9]{4}$/i;
+
 function CompetitionRegisterPage() {
   const { competitionId } = useParams();
   const navigate = useNavigate();
@@ -29,6 +37,8 @@ function CompetitionRegisterPage() {
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [performanceLink, setPerformanceLink] = useState('');
   const [description, setDescription] = useState('');
+  const [heardAbout, setHeardAbout] = useState('');
+  const [caReferralId, setCaReferralId] = useState('');
   const [availableMembers, setAvailableMembers] = useState([]);
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -115,6 +125,23 @@ function CompetitionRegisterPage() {
       return;
     }
 
+    if (!heardAbout) {
+      setErrorMessage('Please tell us where you came to know about Alcheringa.');
+      return;
+    }
+
+    const trimmedReferralId = caReferralId.trim();
+    if (heardAbout === 'campus_ambassador') {
+      if (!trimmedReferralId) {
+        setErrorMessage('Please enter the referral ID given by your Campus Ambassador.');
+        return;
+      }
+      if (!CA_REFERRAL_ID_PATTERN.test(trimmedReferralId)) {
+        setErrorMessage('Invalid referral ID. It should look like ALC-1234-aB9x.');
+        return;
+      }
+    }
+
     const isSoloCompetition = String(competition?.solo_or_group || '').trim().toLowerCase().includes('solo');
     if (!isSoloCompetition) {
       const selectedCount = selectedMembers.length;
@@ -154,6 +181,8 @@ function CompetitionRegisterPage() {
       team_members: memberNames,
       team_video: performanceLink,
       description: description,
+      heard_about: heardAbout,
+      ca_referral_id: heardAbout === 'campus_ambassador' ? trimmedReferralId : '',
     };
 
     try {
@@ -326,6 +355,47 @@ function CompetitionRegisterPage() {
     </div>
   );
 
+  const renderHeardAbout = () => (
+    <div className="comp-field-group comp-field-heard-about">
+      <label className="comp-field-label" htmlFor="comp-heard-about">
+        Where did you come to know about Alcheringa?
+      </label>
+      <div className="comp-native-select-wrap">
+        <select
+          id="comp-heard-about"
+          value={heardAbout}
+          onChange={(e) => setHeardAbout(e.target.value)}
+          className="comp-input comp-native-select"
+          required
+        >
+          <option value="" disabled>- Select an option -</option>
+          {HEARD_ABOUT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+        <ChevronDown size={18} className="comp-input-right-icon" />
+      </div>
+
+      {heardAbout === 'campus_ambassador' && (
+        <div className="comp-referral-wrap">
+          <label className="comp-field-label" htmlFor="comp-ca-referral-id">
+            Campus Ambassador Referral ID
+          </label>
+          <input
+            id="comp-ca-referral-id"
+            type="text"
+            placeholder="e.g. ALC-1234-aB9x"
+            value={caReferralId}
+            onChange={(e) => setCaReferralId(e.target.value)}
+            className="comp-input"
+            autoComplete="off"
+            required
+          />
+        </div>
+      )}
+    </div>
+  );
+
   const renderGuidelines = () => (
     <div className="comp-guidelines-box">
       <h3 className="comp-guidelines-heading">Competition Guidelines</h3>
@@ -458,6 +528,7 @@ function CompetitionRegisterPage() {
                   {isSoloCompetition && renderCurrentTeam()}
                   {renderPerformance()}
                   {renderDescription()}
+                  {renderHeardAbout()}
                   {renderSubmit()}
                   {renderNote()}
                 </div>
@@ -476,6 +547,7 @@ function CompetitionRegisterPage() {
                 {isSoloCompetition && renderCurrentTeam()}
                 {renderPerformance()}
                 {renderDescription()}
+                {renderHeardAbout()}
                 {renderGuidelines()}
                 {renderSubmit()}
                 {renderNote()}

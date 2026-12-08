@@ -353,6 +353,23 @@
   pointer-events: none;
 }
 
+/* "Where did you hear about us" select + CA referral input */
+.comp-native-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.comp-native-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.comp-referral-wrap {
+  margin-top: 12px;
+}
+
 /* ========================================================
    Team Member Selection Dropdown Design
    ======================================================== */
